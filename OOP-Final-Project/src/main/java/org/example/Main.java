@@ -5,5 +5,4 @@ package org.example;
 public class Main {
     private Main() {
     }
-
 }
