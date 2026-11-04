@@ -1,31 +1,60 @@
 package org.example;
 
 import java.util.List;
-
-public class GradeBook implements CalculationPolicy{
-    private Assessment[] assessments;
-    private LearnerRecord[] learners;
+import java.util.Map;
+/**
+ This class stores all the information about each individual learner and assessment
+ */
+public class GradeBook {
+    private Map<String, Assessment>[] assessments;
+    private Map<String, LearnerRecord> learners;
 
     //TODO: Needs method body
     public Assessment[] getAssessments() {
         return null;
     }
 
-    public LearnerRecord[] getLearners() {
+    /**
+     This method will return an immutable snapshot of all the learners
+     @return an immutable list of all learners in the grade book
+     */
+    public List<LearnerRecord> getLearners() {
         return null;
     }
 
     //TODO: Needs method body
-    public ResultReport[] getLearnerReport() {
+    public List<ResultReport> getLearnerReport() {
         return null;
     }
 
     //TODO: Needs method body
-    public void addAssessment(Assessment a) {
+    public boolean addAssessment(Assessment a) {
+        throw new UnsupportedOperationException("Requires Implementation");
     }
 
-    public void addLearner(LearnerRecord l) {
+    /**
+     * This method will add a new learner to the grade book if the learner is not already in the grade book
+     * @param learner is not null
+     * @throws NullPointerException if learner is null
+     * @return true for successful add, false for unsuccessful add
+     */
+    public boolean addLearner(LearnerRecord learner) {
+        return false;
+    }
 
+    public boolean removeAssessment(String id) {
+        throw new UnsupportedOperationException("Requires Implementation");
+    }
+
+    /**
+     * This method will remove a learner from the grade book if their id exists
+     * @param id is not null, id will be normalized with removing leading and trailing spaces and lower cased using Locale.ROOT
+     * @throws NullPointerException if id is null
+     * @throws IllegalArgumentException if id is blank
+     * @return true if successful removal, false if unsuccessful removal
+     */
+    public boolean removeLearner(String id) {
+        return false;
     }
 
     //TODO: Needs method body
