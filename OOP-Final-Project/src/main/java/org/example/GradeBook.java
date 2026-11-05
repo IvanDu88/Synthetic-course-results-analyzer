@@ -42,6 +42,7 @@ public class GradeBook {
         return false;
     }
 
+    //TODO: Needs method body
     public boolean removeAssessment(String id) {
         throw new UnsupportedOperationException("Requires Implementation");
     }
@@ -62,5 +63,15 @@ public class GradeBook {
     //if they got a certain grade on a certain assignment
     public List<Double> projectFinalGrade() {
         return null;
+    }
+
+    /**
+     * This method will delegate to other methods to calculate and print out the specific learners report
+     * @param learnerId must be a valid id, it is normalized before use and must not be null or blank
+     * @throws NullPointerException if learnerId is null
+     * @throws IllegalArgumentException if learnerId is blank
+     */
+    public void generateReport(String learnerId) {
+
     }
 }
