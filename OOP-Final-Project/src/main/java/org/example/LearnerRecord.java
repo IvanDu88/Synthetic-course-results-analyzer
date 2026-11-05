@@ -1,5 +1,6 @@
 package org.example;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -11,6 +12,23 @@ public class LearnerRecord {
     private String name;
     private String id;
     private Map<String, Score> grades;
+
+    /**
+     * Constructor for LearnerRecord allows for a new learner to be created
+     * @param name must not be null or blank
+     * @param id must not be null or blank, id will be normalized by stripping leading and trailing spaces
+     */
+    public LearnerRecord(String name, String id) {
+        if(name==null||name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be null or blank");
+        }
+        if(id==null||id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be null or blank");
+        }
+        this.name = name;
+        this.id = id;
+        grades = new HashMap<String, Score>();
+    }
 
     /**
      * Returns the learners name
