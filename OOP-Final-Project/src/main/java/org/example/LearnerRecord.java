@@ -1,6 +1,7 @@
 package org.example;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -16,7 +17,8 @@ public class LearnerRecord {
     /**
      * Constructor for LearnerRecord allows for a new learner to be created
      * @param name must not be null or blank
-     * @param id must not be null or blank, id will be normalized by stripping leading and trailing spaces
+     * @param id must not be null or blank, id will be normalized by stripping leading and trailing spaces and lowercased by
+     * using LocaleROOT
      */
     public LearnerRecord(String name, String id) {
         if(name==null||name.isBlank()) {
@@ -26,7 +28,7 @@ public class LearnerRecord {
             throw new IllegalArgumentException("ID cannot be null or blank");
         }
         this.name = name;
-        this.id = id;
+        this.id = id.strip().toLowerCase(Locale.ROOT);;
         grades = new HashMap<String, Score>();
     }
 
@@ -35,27 +37,41 @@ public class LearnerRecord {
      * @return the learners name
      */
     public String getName() {
-        return null;
+        return this.name;
     }
 
     /**
      * Returns the learner ID
      * @return the learners ID
      */
-    public int getId() {
-        return 0;
+    public String getId() {
+        return this.id;
     }
 
     /**
      * Adds a new grade to an assessment with the given id if the assessment exists or doesn't already have a grade
-     * @param id is not null and contains a valid id, id will be normalized with removing leading and trailing spaces and lower cased using Locale.ROOT
-     * @param grade is not negative or greater than 100.0
+     * @param id must not be null or blank and contains a valid id
+     * @param score must not be null
      * @throws NullPointerException if id is null
-     * @throws IllegalArgumentException if id is invalid/blank or grade is not in bounds
+     * @throws IllegalArgumentException if id is invalid/blank
      * @return true for successful add, false for unsuccessful add
      */
-    public boolean addNewGrade(String id, double grade) {
-        return false;
+    public boolean addNewGrade(String id, Score score) {
+        if(id==null) {
+            throw new NullPointerException("Assessment ID cannot be null");
+        }
+        if(id.isBlank()) {
+            throw new IllegalArgumentException("Assessment ID cannot be blank");
+        }
+        if(score==null) {
+            throw new NullPointerException("Score cannot be null");
+        }
+        if(grades.containsKey(id)) {
+            return false;
+        } else {
+            grades.put(id, score);
+            return true;
+        }
     }
 
     /**

@@ -1,12 +1,14 @@
 package org.example;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 /**
  This class stores all the information about each individual learner and assessment
  */
 public class GradeBook {
-    private Map<String, Assessment>[] assessments;
+    private Map<String, Assessment> assessments;
     private Map<String, LearnerRecord> learners;
 
     //TODO: Needs method body
@@ -19,7 +21,7 @@ public class GradeBook {
      @return an immutable list of all learners in the grade book
      */
     public List<LearnerRecord> getLearners() {
-        return null;
+        return List.copyOf(learners.values());
     }
 
     //TODO: Needs method body
@@ -34,12 +36,62 @@ public class GradeBook {
 
     /**
      * This method will add a new learner to the grade book if the learner is not already in the grade book
-     * @param learner is not null
+     * @param learner must not be null
      * @throws NullPointerException if learner is null
      * @return true for successful add, false for unsuccessful add
      */
     public boolean addLearner(LearnerRecord learner) {
-        return false;
+        //If learner is null throw exception
+        if(learner==null) {
+            throw new NullPointerException("Learner cannot be null");
+        }
+
+        //If the id is already present in the learners map then return false
+        if(learners.containsKey(learner.getId()))
+            return false;
+
+        //Otherwise add the learner to the map and return true
+        learners.put(learner.getId(), learner);
+        return true;
+    }
+
+    /**
+     * Add a new grade for a learners assessment, learnerId and assessmentId is normalized by stripping leading and trailing spaces
+     * and also lowercased using Locale.ROOT before use.
+     *
+     * @param learnerId must not be null or blank
+     * @param assessmentId must not be null or blank
+     * @param score must not be null
+     * @throws NullPointerException if learnerId/assessmentId/score is null
+     * @throws IllegalArgumentException if learnerId/assessmentId is blank
+     * @return true for successful add, false for unsuccessful add
+     */
+    public boolean addNewGrade(String learnerId, String assessmentId, Score score) {
+        if(learnerId==null) {
+            throw new NullPointerException("Learner ID must not be null");
+        }
+        if(assessmentId==null) {
+            throw new NullPointerException("Assessment ID must not be null");
+        }
+        if(score==null) {
+            throw new NullPointerException("Score must not be null");
+        }
+        if(learnerId.isBlank()) {
+            throw new IllegalArgumentException("Learner ID must not be blank");
+        }
+        if(assessmentId.isBlank()) {
+            throw new IllegalArgumentException("Assessment ID must not be blank");
+        }
+
+        //Normalize
+        String learnerIdentifier = learnerId.strip().toLowerCase(Locale.ROOT);
+        String assessmentIdentifier = assessmentId.strip().toLowerCase(Locale.ROOT);
+
+        if(learners.containsKey(learnerIdentifier)&&assessments.containsKey(assessmentIdentifier)) {
+            return learners.get(learnerIdentifier).addNewGrade(assessmentIdentifier, score);
+        } else {
+            return false;
+        }
     }
 
     //TODO: Needs method body
@@ -55,6 +107,17 @@ public class GradeBook {
      * @return true if successful removal, false if unsuccessful removal
      */
     public boolean removeLearner(String id) {
+        if(id==null) {
+            throw new NullPointerException("ID cannot be null");
+        }
+        if(id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be blank");
+        }
+        String learnerIdentifier = id.strip().toLowerCase(Locale.ROOT);
+        if(learners.containsKey(learnerIdentifier)) {
+            learners.remove(learnerIdentifier);
+            return true;
+        }
         return false;
     }
 
