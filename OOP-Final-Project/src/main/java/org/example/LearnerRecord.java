@@ -46,6 +46,14 @@ public class LearnerRecord {
     }
 
     /**
+     * Returns the map of grades
+     * @return an immutable map of grades
+     */
+    public Map<String, Score> getGrades() {
+        return Collections.unmodifiableMap(grades);
+    }
+
+    /**
      * Adds a new grade to an assessment with the given id if the assessment exists or doesn't already have a grade
      * @param id must not be null or blank and contains a valid id
      * @param score must not be null
