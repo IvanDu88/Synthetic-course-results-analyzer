@@ -1,9 +1,6 @@
 package org.example;
 
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * This class is the individual learners information with their name, id and grades per assessment, with get methods to retrieve
@@ -79,21 +76,48 @@ public class LearnerRecord {
      * @param id is not null and contains a valid id, id will be normalized with removing leading and trailing spaces and lower cased using Locale.ROOT
      * @throws NullPointerException if id is null
      * @throws IllegalArgumentException if id is blank
-     * @return Optional.empty for a lookup that doesn't exist, Optional.of(Score) if the assessment exists
+     * @return Optional.empty for a lookup that doesn't exist, Optional.of(Score) if the grade exists for that given assessment
      */
     public Optional<Score> findByAssessment(String id) {
+        if(id==null) {
+            throw new NullPointerException("ID cannot be null");
+        }
+        if(id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be blank");
+        }
+        String identifier = id.strip().toLowerCase(Locale.ROOT);
+        if(grades.containsKey(identifier)) {
+            return Optional.of(grades.get(identifier));
+        }
         return Optional.empty();
     }
 
     /**
      * This method will find assessments based on a score range
-     * @param min must not be negative or greater than 100.0/max
-     * @param max must not be negative or greater than 100.0 or less than max
+     * @param min must not be negative or greater than 100.0
+     * @param max must not be negative or greater than 100.0 or less than min
      * @throws IllegalArgumentException if min>max or either of min/max is out of bounds
-     * @return a map of the assessments in the range
+     * @return an immutable map of the assessment IDs and scores in the range given
      */
-    public Map<Assessment, Score> findByScoreRange(double min, double max) {
-        return null;
+    public Map<String, Score> findByScoreRange(double min, double max) {
+        if(min>max) {
+            throw new IllegalArgumentException("Minimum cannot be greater than the maximum");
+        }
+        if(min<0||min>100) {
+            throw new IllegalArgumentException("Minimum must be within the range of 0-100");
+        }
+        if(max<0||max>100) {
+            throw new IllegalArgumentException("Maximum must be within the range of 0-100");
+        }
+        Map<String, Score> result = new HashMap<>();
+        Collection<String> keys = grades.keySet();
+        for(String key: keys) {
+            double grade = grades.get(key).getGrade();
+            if(grade>=min&&grade<=max) {
+                result.put(key, grades.get(key));
+            }
+        }
+        return Map.copyOf(result);
     }
 
 }
