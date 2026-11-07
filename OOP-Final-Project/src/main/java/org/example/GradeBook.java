@@ -97,7 +97,10 @@ public class GradeBook {
         String learnerIdentifier = learnerId.strip().toLowerCase(Locale.ROOT);
         String assessmentIdentifier = assessmentId.strip().toLowerCase(Locale.ROOT);
 
+        //Make sure that the learner and the assessment exist
         if(learners.containsKey(learnerIdentifier)&&assessments.containsKey(assessmentIdentifier)) {
+            //Call addNewGrade in the LearnerRecord class to add it to the individual learners grade map and return if it was
+            //Successful or not
             return learners.get(learnerIdentifier).addNewGrade(assessmentIdentifier, score);
         } else {
             return false;
@@ -123,7 +126,9 @@ public class GradeBook {
         if(id.isBlank()) {
             throw new IllegalArgumentException("ID cannot be blank");
         }
+        //Normalize id
         String learnerIdentifier = id.strip().toLowerCase(Locale.ROOT);
+        //Make sure the learner exists
         if(learners.containsKey(learnerIdentifier)) {
             learners.remove(learnerIdentifier);
             return true;
@@ -145,7 +150,7 @@ public class GradeBook {
      * @throws NullPointerException if learnerId is null
      * @throws IllegalArgumentException if learnerId is blank or learner does not exist
      */
-    //TODO: Connect to ResultReport/ReportFormatter so it actually prints it out with the format 
+    //TODO: Connect to ResultReport/ReportFormatter so it actually prints it out with the format
     public void generateReport(String learnerId) {
         if(learnerId==null) {
             throw new NullPointerException("ID cannot be null");
@@ -153,10 +158,12 @@ public class GradeBook {
         if(learnerId.isBlank()) {
             throw new IllegalArgumentException("ID cannot be blank");
         }
+        //Normalize
         String identifier = learnerId.strip().toLowerCase(Locale.ROOT);
         if(!learners.containsKey(identifier)) {
             throw new IllegalArgumentException("Learner doesn't exist");
         }
+        //Get the report with the calculation policy of this Grade Book
         ResultReport report = calculationPolicy.calculate(learners.get(identifier).getGrades(), new ArrayList<>(assessments.values()));
     }
 }

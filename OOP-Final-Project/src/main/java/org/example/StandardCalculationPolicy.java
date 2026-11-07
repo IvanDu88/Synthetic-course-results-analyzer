@@ -125,6 +125,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(total<0||total>100) {
             throw new IllegalArgumentException("Total grade cannot be less than 0 or greater than 100");
         }
+        //Round the total to two decimal places
         BigDecimal roundedTotal = BigDecimal.valueOf(total);
         return roundedTotal.setScale(2, RoundingMode.HALF_UP);
     }
@@ -145,13 +146,17 @@ public class StandardCalculationPolicy implements CalculationPolicy{
             throw new NullPointerException("Assessment cannot be null");
         if(score==null)
             throw new NullPointerException("Score cannot be null");
+        //Calculate penalty
         double penalty = score.getDaysLate()*2;
+        //If its more than 10 days/20 penalty then set it to 20
         if(penalty>20) {
             penalty=20;
         }
+        //Return the grade of 0 if the penalty is more than the grade
         if(penalty>score.getGrade()) {
             return 0.0;
         } else {
+            //Return the result of the deduction
             return score.getGrade()-penalty;
         }
     }
@@ -173,6 +178,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(scores==null) {
             throw new NullPointerException("Scores cannot be null");
         }
+        //Start lowest at 100 and a blank id, 100 because contract says if its 100 nothing is dropped
         String id = "";
         double lowest = 100.0;
         for(String key: scores.keySet()) {

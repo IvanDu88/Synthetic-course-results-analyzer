@@ -93,7 +93,9 @@ public class LearnerRecord {
         if(id.isBlank()) {
             throw new IllegalArgumentException("ID cannot be blank");
         }
+        //Normalize id
         String identifier = id.strip().toLowerCase(Locale.ROOT);
+        //Check if the id exists in the grades map
         if(grades.containsKey(identifier)) {
             return Optional.of(grades.get(identifier));
         }
@@ -117,14 +119,16 @@ public class LearnerRecord {
         if(max<0||max>100) {
             throw new IllegalArgumentException("Maximum must be within the range of 0-100");
         }
+        //Create a map to store the results
         Map<String, Score> result = new HashMap<>();
-        Collection<String> keys = grades.keySet();
-        for(String key: keys) {
+        //Iterate over all the keys and check if they are within the range
+        for(String key: grades.keySet()) {
             double grade = grades.get(key).getGrade();
             if(grade>=min&&grade<=max) {
                 result.put(key, grades.get(key));
             }
         }
+        //Return and immutable copy of the map
         return Map.copyOf(result);
     }
 
