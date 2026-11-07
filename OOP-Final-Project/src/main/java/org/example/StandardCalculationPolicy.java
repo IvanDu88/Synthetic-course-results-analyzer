@@ -23,12 +23,81 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(assessments==null) {
             throw new NullPointerException("Assessments cannot be null");
         }
-        Optional<String> droppedId = dropLowestAssessment(scores, assessments);
+        //Variables and Collections to store information for loops and return values
         boolean firstMissed = false;
         double average = 0;
+        double totalWeight = 0;
+        double currentGrade = 0;
         Map<String, Score> includedAssessments = new HashMap<>();
         Map<String, Score> excludedAssessments = new HashMap<>();
+        List<Assessment> copyOfAssessments = new ArrayList<>(assessments);
+        //Loop through all keys and find the matching assessment
+        for(Assessment a: assessments) {
+            for(String key: scores.keySet()) {
+                if(a.getId().equals(key)) {
+                    //Get the score
+                    Score s = scores.get(key);
+                    currentGrade=s.getGrade();
+                    //If the assessment is marked as missing, then check if it's the first offense
+                    if(s.isMissing()) {
+                        if(!firstMissed) {
+                            currentGrade=missingWork(firstMissed);
+                            firstMissed=true;
+                        } else {
+                            currentGrade=0;
+                        }
+                    }
+                    //If it's late deduct the late penalty and add it to the current grade
+                    else if(s.getDaysLate()>0)  {
+                        currentGrade=applyLatePenalty(a, s);
+                    }
+                    //Create a new score with the actual grade after penalties
+                    Score newScore = new Score(currentGrade, s.getDaysLate(), s.isMissing());
+                    //Add it to the included assessments map
+                    includedAssessments.put(key, newScore);
+                    //Remove this assessment from the copy so that all remaining assessments are marked as missing
+                    copyOfAssessments.remove(a);
+                }
+            }
+        }
+        //Mark all remaining assessments with no score as missing
+        for(Assessment a: copyOfAssessments) {
+            Score newScore = new Score(missingWork(firstMissed), 0, true);
+            if(!firstMissed) {
+                firstMissed=true;
+            }
+            includedAssessments.put(a.getId(), newScore);
+        }
+        Optional<String> droppedId = Optional.empty();
+        if(!firstMissed&&assessments.size()>1) {
+            droppedId = dropLowestAssessment(includedAssessments, assessments);
+        }
+        //If there is an assessment to be dropped then move it from the included map to the excluded map
+        if(droppedId.isPresent()) {
+            String key = droppedId.get();
+            Score s = includedAssessments.get(key);
+            includedAssessments.remove(key);
+            excludedAssessments.put(key, s);
+        }
+        //Calculate total weight
+        for(String key: includedAssessments.keySet()) {
+            for(Assessment a: assessments) {
+                if(a.getId().equals(key)) {
+                    totalWeight+=a.getWeight();
+                }
+            }
+        }
+        //Calculate average
+        for(String key: includedAssessments.keySet()) {
+            for(Assessment a: assessments) {
+                if(a.getId().equals(key)) {
+                    average+=includedAssessments.get(key).getGrade()*(a.getWeight()/totalWeight);
+                }
+            }
+        }
+        //Round the average to two decimal points
         BigDecimal finalAverage = applyRounding(average);
+        //Return
         return new ResultReport(finalAverage, includedAssessments, excludedAssessments);
     }
     /**
@@ -88,7 +157,8 @@ public class StandardCalculationPolicy implements CalculationPolicy{
     }
 
     /**
-     * Drops the lowest assessment if the learner has no missing assessments, if lowest is 100 nothing is dropped
+     * Drops the lowest assessment if the learner has no missing assessments and there is more than 1 assessment,
+     * if lowest is 100 nothing is dropped
      *
      * @param assessments must not be null
      * @param scores must not be null
@@ -103,15 +173,9 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(scores==null) {
             throw new NullPointerException("Scores cannot be null");
         }
-        for(Score s: scores.values()) {
-            if(s.isMissing()) {
-                return Optional.empty();
-            }
-        }
         String id = "";
         double lowest = 100.0;
-        Collection<String> keys = scores.keySet();
-        for(String key: keys) {
+        for(String key: scores.keySet()) {
             for(Assessment assess: assessments) {
                 if(assess.getId().equals(key)) {
                     if(lowest>scores.get(key).getGrade()) {
@@ -121,6 +185,8 @@ public class StandardCalculationPolicy implements CalculationPolicy{
                 }
             }
         }
+        if(id.isBlank())
+            return Optional.empty();
         return Optional.of(id);
     }
 
@@ -133,6 +199,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
                 "First missed assessment is marked as a 50% any additionally missed assessments are marked as a 0%\n" +
                 "Late penalties are 2% reduction per day with a maximum of 20% deduction\n" +
                 "Final grades are rounded to 2 decimal places\n" +
-                "The lowest assessment is dropped from the final grade if the learner has no missing assessments\n");
+                "The lowest assessment is dropped from the final grade if the learner has no missing assessments and there is more " +
+                "than one assessment total\n");
     }
 }

@@ -45,8 +45,8 @@ public interface CalculationPolicy {
      */
     double applyLatePenalty(Assessment assessment, Score score);
     /**
-     * Drops the lowest assessment if the learner has no missing assessments, if lowest is 100 nothing is dropped
-     *
+     * Drops the lowest assessment if the learner has no missing assessments and there is more than 1 assessment,
+     * if lowest is 100 nothing is dropped
      * @param assessments must not be null
      * @param scores must not be null
      * @throws NullPointerException if assessments or scores is null
