@@ -3,6 +3,7 @@ package org.example;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  This interface defines what methods are required in a CalculationPolicy
@@ -27,11 +28,12 @@ public interface CalculationPolicy {
     /**
      * Rounds the score to two decimal places
      *
-     * @param score must not be null
-     * @throws NullPointerException if score is null
+     * @param total must not be negative or out of the range of 0-100.0
+     * @throws IllegalArgumentException if total is out of the range
      * @return returns the rounded score to 2 decimal places as a BigDecimal
+     *
      */
-    BigDecimal applyRounding(Score score);
+    BigDecimal applyRounding(double total);
     /**
      * Apply the late penalty of 2% a day to the assessment if daysLate greater than 0, max of 10 days
      *
@@ -45,12 +47,12 @@ public interface CalculationPolicy {
     /**
      * Drops the lowest assessment if the learner has no missing assessments, if lowest is 100 nothing is dropped
      *
-     * @param assessment must not be null
+     * @param assessments must not be null
      * @param scores must not be null
-     * @throws NullPointerException if assessment is null
-     * @return returns the id of the assessment dropped, nothing if there is nothing to be dropped or ineligible
+     * @throws NullPointerException if assessments or scores is null
+     * @return returns the Optional.of(id) of the assessment dropped, Optional.empty() if there is nothing to be dropped or ineligible
      */
-    String dropLowestAssessment(Map<String, Score> scores, List<Assessment> assessment);
+    Optional<String> dropLowestAssessment(Map<String, Score> scores, List<Assessment> assessments);
     /**
      * Prints out the grading policy
      */

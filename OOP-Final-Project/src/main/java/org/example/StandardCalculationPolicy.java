@@ -1,9 +1,8 @@
 package org.example;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.math.RoundingMode;
+import java.util.*;
 
 /**
  * This class implements the CalculationPolicy and provides standard calculation policies
@@ -24,12 +23,12 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(assessments==null) {
             throw new NullPointerException("Assessments cannot be null");
         }
-        String droppedId = "";
+        Optional<String> droppedId = dropLowestAssessment(scores, assessments);
         boolean firstMissed = false;
         double average = 0;
         Map<String, Score> includedAssessments = new HashMap<>();
         Map<String, Score> excludedAssessments = new HashMap<>();
-        BigDecimal finalAverage = null;
+        BigDecimal finalAverage = applyRounding(average);
         return new ResultReport(finalAverage, includedAssessments, excludedAssessments);
     }
     /**
@@ -47,13 +46,18 @@ public class StandardCalculationPolicy implements CalculationPolicy{
     /**
      * Rounds the score to two decimal places
      *
-     * @param score must not be null
+     * @param total must not be negative or out of the range of 0-100.0
+     * @throws IllegalArgumentException if total is out of the range
      * @return returns the rounded score to 2 decimal places as a BigDecimal
-     * @throws NullPointerException if score is null
+     *
      */
     @Override
-    public BigDecimal applyRounding(Score score) {
-        return null;
+    public BigDecimal applyRounding(double total) {
+        if(total<0||total>100) {
+            throw new IllegalArgumentException("Total grade cannot be less than 0 or greater than 100");
+        }
+        BigDecimal roundedTotal = BigDecimal.valueOf(total);
+        return roundedTotal.setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
@@ -86,17 +90,38 @@ public class StandardCalculationPolicy implements CalculationPolicy{
     /**
      * Drops the lowest assessment if the learner has no missing assessments, if lowest is 100 nothing is dropped
      *
-     *
-     * @param assessment must not be null
+     * @param assessments must not be null
      * @param scores must not be null
-     * @return returns the id of the assessment dropped, nothing if there is nothing to be dropped or ineligible
-     * @throws NullPointerException if assessment is null
+     * @throws NullPointerException if assessments or scores is null
+     * @return returns the Optional.of(id) of the assessment dropped, Optional.empty() if there is nothing to be dropped or ineligible
      */
     @Override
-    public String dropLowestAssessment(Map<String, Score> scores, List<Assessment> assessment) {
+    public Optional<String> dropLowestAssessment(Map<String, Score> scores, List<Assessment> assessments) {
+        if(assessments==null) {
+            throw new NullPointerException("Assessments cannot be null");
+        }
+        if(scores==null) {
+            throw new NullPointerException("Scores cannot be null");
+        }
+        for(Score s: scores.values()) {
+            if(s.isMissing()) {
+                return Optional.empty();
+            }
+        }
         String id = "";
         double lowest = 100.0;
-        return "";
+        Collection<String> keys = scores.keySet();
+        for(String key: keys) {
+            for(Assessment assess: assessments) {
+                if(assess.getId().equals(key)) {
+                    if(lowest>scores.get(key).getGrade()) {
+                        lowest = scores.get(key).getGrade();
+                        id=key;
+                    }
+                }
+            }
+        }
+        return Optional.of(id);
     }
 
     /**
@@ -104,6 +129,10 @@ public class StandardCalculationPolicy implements CalculationPolicy{
      */
     @Override
     public void viewGradingPolicy() {
-
+        System.out.println("\t-----Standard Grading Policy-----\n" +
+                "First missed assessment is marked as a 50% any additionally missed assessments are marked as a 0%\n" +
+                "Late penalties are 2% reduction per day with a maximum of 20% deduction\n" +
+                "Final grades are rounded to 2 decimal places\n" +
+                "The lowest assessment is dropped from the final grade if the learner has no missing assessments\n");
     }
 }
