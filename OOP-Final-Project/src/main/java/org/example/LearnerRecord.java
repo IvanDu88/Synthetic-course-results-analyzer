@@ -16,13 +16,21 @@ public class LearnerRecord {
      * @param name must not be null or blank
      * @param id must not be null or blank, id will be normalized by stripping leading and trailing spaces and lowercased by
      * using LocaleROOT
+     * @throws NullPointerException if name or id is null
+     * @throws IllegalArgumentException if name or id is blank
      */
     public LearnerRecord(String name, String id) {
-        if(name==null||name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be null or blank");
+        if(name==null) {
+            throw new NullPointerException("Name cannot be null");
         }
-        if(id==null||id.isBlank()) {
-            throw new IllegalArgumentException("ID cannot be null or blank");
+        if(name.isBlank()) {
+            throw new IllegalArgumentException("Name cannot be blank");
+        }
+        if(id==null) {
+            throw new NullPointerException("ID cannot be null");
+        }
+        if(id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be blank");
         }
         this.name = name;
         this.id = id.strip().toLowerCase(Locale.ROOT);;
