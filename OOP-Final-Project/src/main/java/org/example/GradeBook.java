@@ -37,11 +37,6 @@ public class GradeBook {
     }
 
     //TODO: Needs method body
-    public List<ResultReport> getLearnerReport() {
-        return null;
-    }
-
-    //TODO: Needs method body
     public boolean addAssessment(Assessment a) {
         throw new UnsupportedOperationException("Requires Implementation");
     }
