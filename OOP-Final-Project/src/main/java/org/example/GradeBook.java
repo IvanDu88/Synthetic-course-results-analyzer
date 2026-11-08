@@ -22,7 +22,7 @@ public class GradeBook {
     }
 
     //TODO: Needs method body
-    public Assessment[] getAssessments() {
+    public List<Assessment> getAssessments() {
         return null;
     }
 
