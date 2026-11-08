@@ -18,6 +18,8 @@ public class GradeBook {
         if(calculationPolicy==null) {
             throw new NullPointerException("CalculationPolicy cannot be null");
         }
+        this.assessments = new HashMap<>();
+        this.learners = new HashMap<>();
         this.calculationPolicy = calculationPolicy;
     }
 
