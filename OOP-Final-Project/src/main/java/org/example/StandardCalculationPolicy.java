@@ -24,7 +24,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
             throw new NullPointerException("Assessments cannot be null");
         }
         //Variables and Collections to store information for loops and return values
-        boolean firstMissed = false;
+        boolean firstMissed = true;
         double average = 0;
         double totalWeight = 0;
         double currentGrade = 0;
@@ -40,16 +40,14 @@ public class StandardCalculationPolicy implements CalculationPolicy{
                     currentGrade=s.getGrade();
                     //If the assessment is marked as missing, then check if it's the first offense
                     if(s.isMissing()) {
-                        if(!firstMissed) {
-                            currentGrade=missingWork(firstMissed);
-                            firstMissed=true;
-                        } else {
-                            currentGrade=0;
+                        currentGrade=missingWork(firstMissed);
+                        if(firstMissed) {
+                            firstMissed=false;
                         }
                     }
                     //If it's late deduct the late penalty and add it to the current grade
                     else if(s.getDaysLate()>0)  {
-                        currentGrade=applyLatePenalty(a, s);
+                        currentGrade=applyLatePenalty(s);
                     }
                     //Create a new score with the actual grade after penalties
                     Score newScore = new Score(currentGrade, s.getDaysLate(), s.isMissing());
@@ -63,13 +61,11 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         //Mark all remaining assessments with no score as missing
         for(Assessment a: copyOfAssessments) {
             Score newScore = new Score(missingWork(firstMissed), 0, true);
-            if(!firstMissed) {
-                firstMissed=true;
-            }
+            firstMissed=false;
             includedAssessments.put(a.getId(), newScore);
         }
         Optional<String> droppedId = Optional.empty();
-        if(!firstMissed&&assessments.size()>1) {
+        if(firstMissed&&assessments.size()>1) {
             droppedId = dropLowestAssessment(includedAssessments, assessments);
         }
         //If there is an assessment to be dropped then move it from the included map to the excluded map
@@ -105,7 +101,6 @@ public class StandardCalculationPolicy implements CalculationPolicy{
      *
      * @param firstMiss true or false to determine result
      * @return returns 50.0 if it's their first missed assessment otherwise return 0.0
-     * @throws NullPointerException if score is null
      */
     @Override
     public double missingWork(boolean firstMiss) {
@@ -133,22 +128,17 @@ public class StandardCalculationPolicy implements CalculationPolicy{
     /**
      * Apply the late penalty of 2% a day to the assessment if daysLate greater than 0, max of 10 days
      *
-     *
-     * @param assessment must not be null
      * @param score must not be null
      * @return returns the score with the late penalty
-     * @throws NullPointerException if score or assessment is null
-     * @throws IllegalArgumentException if daysLate is negative
+     * @throws NullPointerException if score is null
      */
     @Override
-    public double applyLatePenalty(Assessment assessment, Score score) {
-        if(assessment==null)
-            throw new NullPointerException("Assessment cannot be null");
+    public double applyLatePenalty(Score score) {
         if(score==null)
             throw new NullPointerException("Score cannot be null");
         //Calculate penalty
         double penalty = score.getDaysLate()*2;
-        //If its more than 10 days/20 penalty then set it to 20
+        //If its more than 10 days late, then set the penalty to 20
         if(penalty>20) {
             penalty=20;
         }

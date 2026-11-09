@@ -21,8 +21,7 @@ public interface CalculationPolicy {
      * Defines the rules for missing work
      *
      * @param firstMiss true or false to determine result
-     * @throws NullPointerException if score is null
-     * @return returns 50.0 if it's their first missed assessment otherwise return 0.0
+     * @return the grade for missing work
      */
     double missingWork(boolean firstMiss);
     /**
@@ -35,18 +34,15 @@ public interface CalculationPolicy {
      */
     BigDecimal applyRounding(double total);
     /**
-     * Apply the late penalty of 2% a day to the assessment if daysLate greater than 0, max of 10 days
+     * Apply the late penalty according to the calculation policy
      *
-     * @param assessment must not be null
      * @param score must not be null
-     * @throws NullPointerException if score or assessment is null
-     * @throws IllegalArgumentException if daysLate is negative
+     * @throws NullPointerException if score is null
      * @return returns the score with the late penalty
      */
-    double applyLatePenalty(Assessment assessment, Score score);
+    double applyLatePenalty(Score score);
     /**
-     * Drops the lowest assessment if the learner has no missing assessments and there is more than 1 assessment,
-     * if lowest is 100 nothing is dropped
+     * Drops the lowest assessment if there is more than 1 assessment, if lowest is 100 nothing is dropped
      * @param assessments must not be null
      * @param scores must not be null
      * @throws NullPointerException if assessments or scores is null
