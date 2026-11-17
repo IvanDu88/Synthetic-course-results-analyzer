@@ -17,8 +17,35 @@ public class ResultReport {
      * @throws NullPointerException if includedAssessments/excludedAssessments is null
      */
     public ResultReport(BigDecimal finalTotal, Map<String, Score> includedAssessments, Map<String, Score> excludedAssessments) {
+        
+        if(finalTotal == null) {
+            throw new NullPointerException("Final total cannot be null");
+        }
+        if(finalTotal.compareTo(BigDecimal.ZERO) < 0 || finalTotal.compareTo(BigDecimal.valueOf(100)) > 0) {
+            throw new IllegalArgumentException("Final total must be between 0 and 100");
+        }
+        if(includedAssessments == null) {
+            throw new NullPointerException("Included assessments cannot be null");
+        }
+        if(excludedAssessments == null) {
+            throw new NullPointerException("Excluded assessments cannot be null");
+        }
         this.finalTotal = finalTotal;
-        this.includedAssessments = includedAssessments;
-        this.excludedAssessments = excludedAssessments;
+        this.includedAssessments = Map.copyOf(includedAssessments);
+        this.excludedAssessments = Map.copyOf(excludedAssessments);
     }
+
+    public BigDecimal getFinalTotal() {
+        return finalTotal;
+    }
+
+    public Map<String, Score> getIncludedAssessments() {
+        return includedAssessments;
+    }
+
+    public Map<String, Score> getExcludedAssessments() {
+        return excludedAssessments;
+    }
+
 }
+
