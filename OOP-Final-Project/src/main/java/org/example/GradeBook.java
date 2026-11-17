@@ -1,6 +1,10 @@
 package org.example;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  This class stores all the information about each individual learner and assessment
@@ -25,7 +29,7 @@ public class GradeBook {
 
     //TODO: Needs method body
     public List<Assessment> getAssessments() {
-        return null;
+        return List.copyOf(assessments.values());
     }
 
     /**
@@ -38,7 +42,16 @@ public class GradeBook {
 
     //TODO: Needs method body
     public boolean addAssessment(Assessment a) {
-        throw new UnsupportedOperationException("Requires Implementation");
+        if(a == null) {
+        throw new NullPointerException("Assessment cannot be null");
+        }
+
+        if(assessments.containsKey(a.getId())) {
+            return false;
+        }
+
+        assessments.put(a.getId(), a);
+        return true;
     }
 
     /**
@@ -106,7 +119,22 @@ public class GradeBook {
 
     //TODO: Needs method body
     public boolean removeAssessment(String id) {
-        throw new UnsupportedOperationException("Requires Implementation");
+        if(id == null) {
+        throw new NullPointerException("ID cannot be null");
+        }
+
+        if(id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be blank");
+        }
+
+        String identifier = id.strip().toLowerCase(Locale.ROOT);
+
+        if(assessments.containsKey(identifier)) {
+            assessments.remove(identifier);
+            return true;
+        }
+
+        return false;
     }
 
     /**
