@@ -1,5 +1,9 @@
 package org.example;
 
 public interface ReportFormatter {
-    String format(ResultReport report);
+    /**
+     * Formats a result report into a readable String.
+     * @return formatted report as a String
+     */
+    String formatReport();
 }

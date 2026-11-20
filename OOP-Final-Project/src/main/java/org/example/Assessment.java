@@ -2,22 +2,45 @@ package org.example;
 import java.util.Locale;
 
 public class Assessment {
-    private final String id;
-    private final double weight;
+    private String id;
+    private double weight;
+    private String title;
+    private double maxScore;
+    private String category;
 
-    public Assessment(String id, double weight) {
-        if(id == null) {
-            throw new NullPointerException("ID cannot be null");
+    /**
+     * Constructs a new assessment.
+     * @param id must not be null or blank
+     * @param weight must be greater than 0 and no greater than 100
+     * @param title must not be null or blank
+     * @param maxScore must be greater than 0
+     * @param category must not be null or blank
+     * @throws NullPointerException if any parameter is null
+     * @throws IllegalArgumentException if any parameter is invalid
+     */
+    public Assessment(String id, double weight, String title, double maxScore, String category) {
+
+        if (id == null || title == null || category == null) {
+            throw new NullPointerException("Assessment fields cannot be null");
         }
-        if(id.isBlank()) {
-            throw new IllegalArgumentException("ID cannot be blank");
+
+        if (id.isBlank() || title.isBlank() || category.isBlank()) {
+            throw new IllegalArgumentException("Assessment fields cannot be blank");
         }
-        if(weight <= 0 || weight > 100) {
-            throw new IllegalArgumentException("Weight must be between 0 and 100");
+
+        if (weight <= 0 || weight > 100) {
+            throw new IllegalArgumentException("Weight must be greater than 0 and at most 100");
+        }
+
+        if (!Double.isFinite(maxScore) || maxScore <= 0) {
+            throw new IllegalArgumentException("Maximum score must be greater than 0");
         }
 
         this.id = id.strip().toLowerCase(Locale.ROOT);
         this.weight = weight;
+        this.title = title.strip();
+        this.maxScore = maxScore;
+        this.category = category.strip();
     }
 
     /**
@@ -35,4 +58,29 @@ public class Assessment {
     public double getWeight() {
         return this.weight;
     }
+    
+    /**
+     * This method returns the assessment title
+     * @return assesment title
+     */
+    public String getTitle() {
+        return this.title;
+    }
+
+    /**
+     * This method returns the maximum score
+     * @return maximum score
+     */
+    public double getMaxScore() {
+        return this.maxScore;
+    }
+
+    /**
+     * This method returns the assessment category
+     * @return assessment category
+     */
+    public String getCategory() {
+        return this.category;
+    }
+
 }
