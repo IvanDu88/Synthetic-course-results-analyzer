@@ -1,6 +1,10 @@
 package org.example;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  This class stores all the information about each individual learner and assessment
@@ -23,22 +27,51 @@ public class GradeBook {
         this.calculationPolicy = calculationPolicy;
     }
 
-    //TODO: Needs method body
+    /**
+     * Returns an immutable snapshot of all assessments
+     * @return immutable list of assessments
+     */
     public List<Assessment> getAssessments() {
-        return null;
+        return List.copyOf(assessments.values());
     }
 
     /**
      This method will return an immutable snapshot of all the learners
-     @return an immutable list of all learners in the grade book
+     @return an immutable shallow copy of a list of all learners in the grade book
      */
     public List<LearnerRecord> getLearners() {
         return List.copyOf(learners.values());
     }
 
-    //TODO: Needs method body
+    /**
+     * Adds an assessment to the grade book.
+     * @param a must not be null
+     * @throws NullPointerException if assessment is null
+     * @throws IllegalArgumentException if total assessment weight exceeds 100
+     * @return true if successfully added, false if ID already exists
+     */
     public boolean addAssessment(Assessment a) {
-        throw new UnsupportedOperationException("Requires Implementation");
+        if (a == null) {
+            throw new NullPointerException("Assessment cannot be null");
+        }
+
+        if (assessments.containsKey(a.getId())) {
+            return false;
+        }
+
+        double totalWeight = a.getWeight();
+
+        for (Assessment existing : assessments.values()) {
+            totalWeight += existing.getWeight();
+        }
+
+        if (totalWeight > 100) {
+            throw new IllegalArgumentException("Total assessment weight cannot exceed 100");
+        }
+
+        assessments.put(a.getId(), a);
+
+        return true;
     }
 
     /**
@@ -53,12 +86,15 @@ public class GradeBook {
             throw new NullPointerException("Learner cannot be null");
         }
 
+        String learnerIdentifier = learner.getId().strip().toLowerCase(Locale.ROOT);
+
         //If the id is already present in the learners map then return false
-        if(learners.containsKey(learner.getId()))
+        if(learners.containsKey(learnerIdentifier)) {
             return false;
+        }
 
         //Otherwise add the learner to the map and return true
-        learners.put(learner.getId(), learner);
+        learners.put(learnerIdentifier, learner);
         return true;
     }
 
@@ -70,7 +106,7 @@ public class GradeBook {
      * @param assessmentId must not be null or blank
      * @param score must not be null
      * @throws NullPointerException if learnerId/assessmentId/score is null
-     * @throws IllegalArgumentException if learnerId/assessmentId is blank
+     * @throws IllegalArgumentException if learnerId/assessmentId is blank or score>maxScore
      * @return true for successful add, false for unsuccessful add
      */
     public boolean addNewGrade(String learnerId, String assessmentId, Score score) {
@@ -94,19 +130,50 @@ public class GradeBook {
         String learnerIdentifier = learnerId.strip().toLowerCase(Locale.ROOT);
         String assessmentIdentifier = assessmentId.strip().toLowerCase(Locale.ROOT);
 
+        if(assessments.containsKey(assessmentIdentifier)&&assessments.get(assessmentIdentifier).getMaxScore()<score.getGrade()) {
+            throw new IllegalArgumentException("Score cannot be greater than max score");
+        }
+
         //Make sure that the learner and the assessment exist
         if(learners.containsKey(learnerIdentifier)&&assessments.containsKey(assessmentIdentifier)) {
             //Call addNewGrade in the LearnerRecord class to add it to the individual learners grade map and return if it was
             //Successful or not
-            return learners.get(learnerIdentifier).addNewGrade(assessmentIdentifier, score);
+            return learners.get(learnerIdentifier).addNewGrade(assessments.get(assessmentIdentifier), score);
         } else {
             return false;
         }
     }
 
-    //TODO: Needs method body
+    /**
+     * Removes an assessment if it exists and has not been graded
+     * @param id must not be null or blank
+     * @throws NullPointerException if ID is null
+     * @throws IllegalArgumentException if ID is blank
+     * @return true if removed, false if it does not exist or has been graded
+     */
     public boolean removeAssessment(String id) {
-        throw new UnsupportedOperationException("Requires Implementation");
+        if (id == null) {
+            throw new NullPointerException("ID cannot be null");
+        }
+
+        if (id.isBlank()) {
+            throw new IllegalArgumentException("ID cannot be blank");
+        }
+
+        String identifier = id.strip().toLowerCase(Locale.ROOT);
+
+        if (!assessments.containsKey(identifier)) {
+            return false;
+        }
+        // Check if any learner already has a grade for this assessment
+        for (LearnerRecord learner : learners.values()) {
+            if (learner.getGrades().containsKey(identifier)) {
+                return false;
+            }
+        }
+
+        assessments.remove(identifier);
+        return true;
     }
 
     /**
@@ -133,11 +200,60 @@ public class GradeBook {
         return false;
     }
 
-    //TODO: Needs method body
+
     //This method is used for students who want to see what their final projected grade would be
     //if they got a certain grade on a certain assignment
-    public List<Double> projectFinalGrade() {
-        return null;
+    /**
+     * @param learnerId must identify an existing learner
+     * @param assessmentId must identify an existing assessment
+     * @param possibleGrades must contain grades between 0 and 100
+     * @throws NullPointerException if any parameter is null
+     * @throws IllegalArgumentException if IDs are invalid or grades
+     * are outside the allowed range
+     * @return list of projected final grades
+     */
+    public List<Double> projectFinalGrade(String learnerId, String assessmentId, List<Double> possibleGrades) {
+
+        if (learnerId == null || assessmentId == null ||possibleGrades == null) {
+            throw new NullPointerException("Parameters cannot be null");
+        }
+
+        if (learnerId.isBlank() || assessmentId.isBlank()) {
+            throw new IllegalArgumentException("IDs cannot be blank");
+        }
+
+        String learnerIdentifier = learnerId.strip().toLowerCase(Locale.ROOT);
+
+        String assessmentIdentifier = assessmentId.strip().toLowerCase(Locale.ROOT);
+
+        if (!learners.containsKey(learnerIdentifier) || !assessments.containsKey(assessmentIdentifier)) {
+            throw new IllegalArgumentException("Learner or assessment does not exist");
+        }
+
+        LearnerRecord learner = learners.get(learnerIdentifier);
+
+        List<Double> projections = new ArrayList<>();
+
+        for (Double grade : possibleGrades) {
+
+            if (grade == null) {
+                throw new NullPointerException("Grade cannot be null");
+            }
+
+            if (!Double.isFinite(grade) || grade < 0 || grade > 100) {
+                throw new IllegalArgumentException("Grade must be between 0 and 100");
+            }
+
+            Map<String, Score> projectedScores = new HashMap<>(learner.getGrades());
+
+            projectedScores.put(assessmentIdentifier, new Score(grade, 0, false));
+
+            ResultReport report = calculationPolicy.calculate(projectedScores, getAssessments());
+
+            projections.add(report.getFinalTotal().doubleValue());
+        }
+
+        return List.copyOf(projections);
     }
 
     /**
@@ -147,7 +263,7 @@ public class GradeBook {
      * @throws NullPointerException if learnerId is null
      * @throws IllegalArgumentException if learnerId is blank or learner does not exist
      */
-    //TODO: Connect to ResultReport/ReportFormatter so it actually prints it out with the format
+
     public void generateReport(String learnerId) {
         if(learnerId==null) {
             throw new NullPointerException("ID cannot be null");
@@ -162,5 +278,10 @@ public class GradeBook {
         }
         //Get the report with the calculation policy of this Grade Book
         ResultReport report = calculationPolicy.calculate(learners.get(identifier).getGrades(), new ArrayList<>(assessments.values()));
+        report.printReport();
+    }
+
+    public void viewGradingPolicy() {
+        calculationPolicy.viewGradingPolicy();
     }
 }

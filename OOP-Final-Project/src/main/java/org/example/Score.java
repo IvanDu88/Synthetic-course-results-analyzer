@@ -11,17 +11,20 @@ public class Score {
 
     /**
      * Constructor to create the score object
-     * @param grade must be greater than or equal to 0.0 and less than or equal to 100.0
+     * @param grade must be greater than or equal to 0.0
      * @param daysLate must be greater than or equal to 0
      * @param missing true or false indicating if it is missing to distinguish 0 from missing
      * @throws IllegalArgumentException if grade is out of bounds or days late is negative
      */
     public Score(double grade, int daysLate, boolean missing) {
-        if(grade<0||grade>100) {
-            throw new IllegalArgumentException("Grade must be between 0-100");
+        if(!Double.isFinite(grade) || grade<0) {
+            throw new IllegalArgumentException("Grade must be greater than or equal to 0");
         }
         if(daysLate<0) {
             throw new IllegalArgumentException("Days late cannot be less than 0");
+        }
+        if(daysLate>0&&missing) {
+            throw new IllegalArgumentException("Assessment cannot be both late and missing");
         }
         this.grade = grade;
         this.daysLate = daysLate;

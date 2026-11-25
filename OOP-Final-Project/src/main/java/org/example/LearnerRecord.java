@@ -33,7 +33,7 @@ public class LearnerRecord {
             throw new IllegalArgumentException("ID cannot be blank");
         }
         this.name = name;
-        this.id = id.strip().toLowerCase(Locale.ROOT);;
+        this.id = id.strip().toLowerCase(Locale.ROOT);
         grades = new HashMap<String, Score>();
     }
 
@@ -55,7 +55,7 @@ public class LearnerRecord {
 
     /**
      * Returns the map of grades
-     * @return an immutable map of grades
+     * @return an immutable live view with the map of grades
      */
     public Map<String, Score> getGrades() {
         return Collections.unmodifiableMap(grades);
@@ -63,26 +63,33 @@ public class LearnerRecord {
 
     /**
      * Adds a new grade to an assessment with the given id if the assessment exists or doesn't already have a grade
-     * @param id must not be null or blank and contains a valid id
+     * @param assessment must not be null
      * @param score must not be null
-     * @throws NullPointerException if id is null
-     * @throws IllegalArgumentException if id is invalid/blank
+     * @throws NullPointerException if assessment/assessmentId or score is null
+     * @throws IllegalArgumentException if assessmentId is blank or score>maxScore
      * @return true for successful add, false for unsuccessful add
      */
-    public boolean addNewGrade(String id, Score score) {
-        if(id==null) {
+    public boolean addNewGrade(Assessment assessment, Score score) {
+        if(assessment==null) {
+            throw new NullPointerException("Assessment cannot be null");
+        }
+        String assessmentId = assessment.getId();
+        if(assessmentId==null) {
             throw new NullPointerException("Assessment ID cannot be null");
         }
-        if(id.isBlank()) {
+        if(assessmentId.isBlank()) {
             throw new IllegalArgumentException("Assessment ID cannot be blank");
         }
         if(score==null) {
             throw new NullPointerException("Score cannot be null");
         }
-        if(grades.containsKey(id)) {
+        if(assessment.getMaxScore()<score.getGrade()) {
+            throw new IllegalArgumentException("Score cannot be greater than max score");
+        }
+        if(grades.containsKey(assessmentId)) {
             return false;
         } else {
-            grades.put(id, score);
+            grades.put(assessmentId, score);
             return true;
         }
     }
@@ -140,4 +147,40 @@ public class LearnerRecord {
         return Map.copyOf(result);
     }
 
+    /**
+     * This method will find assessments based on the category, ungraded assessments are marked as missing
+     * @param assessments must not be null
+     * @param category must not be null
+     * @throws NullPointerException if category is null
+     * @throws IllegalArgumentException if category is blank
+     * @return an immutable map of the assessment IDs and scores with the category or blank if none exist
+     */
+    public Map<String, Score> findByCategory(List<Assessment> assessments, String category) {
+        if(assessments==null) {
+            throw new NullPointerException("Assessments cannot be null");
+        }
+        if(category==null) {
+            throw new NullPointerException("Category cannot be null");
+        }
+        if(category.isBlank()) {
+            throw new IllegalArgumentException("Category must not be blank");
+        }
+        //Normalize
+        String normalizedCategory = category.strip();
+        //Create a map to store the results
+        Map<String, Score> result = new HashMap<>();
+        //Iterate over all the assessments and check if they are the matching category
+        for(Assessment a: assessments) {
+            String key = a.getId();
+            if(!a.getCategory().equals(normalizedCategory))
+                continue;
+            if(grades.get(key)==null) {
+                result.put(key, new Score(0.0, 0, true));
+            }else {
+                result.put(key, grades.get(key));
+            }
+        }
+        //Return and immutable copy of the map
+        return Map.copyOf(result);
+    }
 }
