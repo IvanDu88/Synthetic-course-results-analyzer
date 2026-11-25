@@ -40,14 +40,14 @@ public class StandardCalculationPolicy implements CalculationPolicy{
                     currentGrade=s.getGrade();
                     //If the assessment is marked as missing, then check if it's the first offense
                     if(s.isMissing()) {
-                        currentGrade=missingWork(firstMissed);
+                        currentGrade=(missingWork(firstMissed)/100)*a.getMaxScore();
                         if(firstMissed) {
                             firstMissed=false;
                         }
                     }
                     //If it's late deduct the late penalty and add it to the current grade
                     else if(s.getDaysLate()>0)  {
-                        currentGrade=applyLatePenalty(s);
+                        currentGrade=applyLatePenalty(s, a.getMaxScore());
                     }
                     //Create a new score with the actual grade after penalties
                     Score newScore = new Score(currentGrade, s.getDaysLate(), s.isMissing());
@@ -60,7 +60,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         }
         //Mark all remaining assessments with no score as missing
         for(Assessment a: copyOfAssessments) {
-            Score newScore = new Score(missingWork(firstMissed), 0, true);
+            Score newScore = new Score((missingWork(firstMissed)/100)*a.getMaxScore(), 0, true);
             firstMissed=false;
             includedAssessments.put(a.getId(), newScore);
         }
@@ -87,12 +87,17 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         for(String key: includedAssessments.keySet()) {
             for(Assessment a: assessments) {
                 if(a.getId().equals(key)) {
-                    average+=includedAssessments.get(key).getGrade()*(a.getWeight()/totalWeight);
+                    double percent = (includedAssessments.get(key).getGrade()/a.getMaxScore())*100;
+                    average+=percent*(a.getWeight()/totalWeight);
                 }
             }
         }
         //Round the average to two decimal points
         BigDecimal finalAverage = applyRounding(average);
+        //Cap grade at 100%
+        if (finalAverage.compareTo(BigDecimal.valueOf(100))>0) {
+            finalAverage=BigDecimal.valueOf(100.0);
+        }
         //Return
         return new ResultReport(finalAverage, includedAssessments, excludedAssessments);
     }
@@ -117,7 +122,7 @@ public class StandardCalculationPolicy implements CalculationPolicy{
      */
     @Override
     public BigDecimal applyRounding(double total) {
-        if(total<0||total>100) {
+        if(!Double.isFinite(total)||total<0||total>100) {
             throw new IllegalArgumentException("Total grade cannot be less than 0 or greater than 100");
         }
         //Round the total to two decimal places
@@ -129,26 +134,27 @@ public class StandardCalculationPolicy implements CalculationPolicy{
      * Apply the late penalty of 2% a day to the assessment if daysLate greater than 0, max of 10 days
      *
      * @param score must not be null
-     * @return returns the score with the late penalty
+     * @param maxScore must not be less than or equal to 0
      * @throws NullPointerException if score is null
+     * @throws IllegalArgumentException if maxScore is less than 0
+     * @return returns the score with the late penalty
      */
     @Override
-    public double applyLatePenalty(Score score) {
+    public double applyLatePenalty(Score score, double maxScore) {
         if(score==null)
             throw new NullPointerException("Score cannot be null");
+        if(!Double.isFinite(maxScore)||maxScore<=0) {
+            throw new IllegalArgumentException("Max Score cannot be less than 0");
+        }
         //Calculate penalty
         double penalty = score.getDaysLate()*2;
         //If its more than 10 days late, then set the penalty to 20
         if(penalty>20) {
             penalty=20;
         }
-        //Return the grade of 0 if the penalty is more than the grade
-        if(penalty>score.getGrade()) {
-            return 0.0;
-        } else {
-            //Return the result of the deduction
-            return score.getGrade()-penalty;
-        }
+        double percent = (score.getGrade()/maxScore) * 100;
+        //Return the result of the deduction
+        return (Math.max(0, percent-penalty)/100)*maxScore;
     }
 
     /**
@@ -168,14 +174,18 @@ public class StandardCalculationPolicy implements CalculationPolicy{
         if(scores==null) {
             throw new NullPointerException("Scores cannot be null");
         }
+        if(assessments.size()<=1) {
+            return Optional.empty();
+        }
         //Start lowest at 100 and a blank id, 100 because contract says if its 100 nothing is dropped
         String id = "";
         double lowest = 100.0;
         for(String key: scores.keySet()) {
             for(Assessment assess: assessments) {
                 if(assess.getId().equals(key)) {
-                    if(lowest>scores.get(key).getGrade()) {
-                        lowest = scores.get(key).getGrade();
+                    double percent = (scores.get(key).getGrade()/assess.getMaxScore()*100);
+                    if(lowest>percent) {
+                        lowest = percent;
                         id=key;
                     }
                 }

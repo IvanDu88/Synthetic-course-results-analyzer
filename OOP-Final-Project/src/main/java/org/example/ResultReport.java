@@ -3,6 +3,9 @@ package org.example;
 import java.math.BigDecimal;
 import java.util.Map;
 
+/**
+ * This class handles the reports, with the final grade, and what assessments are included/excluded from the final grade
+ */
 public class ResultReport implements ReportFormatter{
     private final BigDecimal finalTotal;
     private final Map<String, Score> includedAssessments;
@@ -92,4 +95,3 @@ public class ResultReport implements ReportFormatter{
     }
 
 }
-

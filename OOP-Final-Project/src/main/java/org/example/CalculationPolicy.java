@@ -37,10 +37,12 @@ public interface CalculationPolicy {
      * Apply the late penalty according to the calculation policy
      *
      * @param score must not be null
+     * @param maxScore must not be less than or equal to 0
      * @throws NullPointerException if score is null
+     * @throws IllegalArgumentException if maxScore is less than 0
      * @return returns the score with the late penalty
      */
-    double applyLatePenalty(Score score);
+    double applyLatePenalty(Score score, double maxScore);
     /**
      * Drops the lowest assessment if there is more than 1 assessment, if lowest is 100 nothing is dropped
      * @param assessments must not be null

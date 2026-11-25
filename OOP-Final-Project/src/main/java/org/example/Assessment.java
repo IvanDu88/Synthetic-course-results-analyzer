@@ -1,6 +1,9 @@
 package org.example;
 import java.util.Locale;
 
+/**
+ * This class contains the individual assessment information with the id, weight, title, maxScore, and category
+ */
 public class Assessment {
     private String id;
     private double weight;
@@ -28,7 +31,7 @@ public class Assessment {
             throw new IllegalArgumentException("Assessment fields cannot be blank");
         }
 
-        if (weight <= 0 || weight > 100) {
+        if (!Double.isFinite(weight) || weight <= 0 || weight > 100) {
             throw new IllegalArgumentException("Weight must be greater than 0 and at most 100");
         }
 
@@ -58,7 +61,7 @@ public class Assessment {
     public double getWeight() {
         return this.weight;
     }
-    
+
     /**
      * This method returns the assessment title
      * @return assesment title
