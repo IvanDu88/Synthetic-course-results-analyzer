@@ -93,11 +93,26 @@ public class GradeBookTest {
         //Removing from an empty gradebook
         assertFalse(new GradeBook(new StandardCalculationPolicy()).removeLearner("LEA"));
 
-        //TODO: Do the actual testing I only added them
         //--ADDING ASSESSMENTS TEST--
         assertTrue(gradeBook.addAssessment(a1));
         assertTrue(gradeBook.addAssessment(a2));
         assertTrue(gradeBook.addAssessment(a3));
+        // Check that all assessments were added
+        assertEquals(3, gradeBook.getAssessments().size());
+
+        // Check that the correct assessments are stored
+        assertTrue(gradeBook.getAssessments().contains(a1));
+        assertTrue(gradeBook.getAssessments().contains(a2));
+        assertTrue(gradeBook.getAssessments().contains(a3));
+
+        // Adding a duplicate assessment should fail
+        assertFalse(gradeBook.addAssessment(a1));
+
+        // Adding null should throw an exception
+        assertThrows(NullPointerException.class, () -> gradeBook.addAssessment(null));
+
+        // Check that failed additions did not change the assessments
+        assertEquals(3, gradeBook.getAssessments().size());
 
         //--ADD NEW GRADE TEST--
         //Invalid arguments
