@@ -1,13 +1,18 @@
 package org.example;
-import org.junit.jupiter.api.Test;
-
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  * Contains test for GradeBook and also tests for LearnerRecord and StandardCalculationPolicy because GradeBook uses them.
@@ -93,11 +98,35 @@ public class GradeBookTest {
         //Removing from an empty gradebook
         assertFalse(new GradeBook(new StandardCalculationPolicy()).removeLearner("LEA"));
 
-        //TODO: Do the actual testing I only added them
         //--ADDING ASSESSMENTS TEST--
         assertTrue(gradeBook.addAssessment(a1));
         assertTrue(gradeBook.addAssessment(a2));
         assertTrue(gradeBook.addAssessment(a3));
+        // Check that all assessments were added
+        assertEquals(3, gradeBook.getAssessments().size());
+        // Check that the correct assessments are stored
+        assertTrue(gradeBook.getAssessments().contains(a1));
+        assertTrue(gradeBook.getAssessments().contains(a2));
+        assertTrue(gradeBook.getAssessments().contains(a3));
+        // Adding a duplicate assessment should fail
+        assertFalse(gradeBook.addAssessment(a1));
+        // Adding null should throw an exception
+        assertThrows(NullPointerException.class, () -> gradeBook.addAssessment(null));
+        // Check that failed additions did not change the assessments
+        assertEquals(3, gradeBook.getAssessments().size());
+
+        //--REMOVE ASSESSMENTS TEST--
+        assertTrue(gradeBook.removeAssessment("A1"));
+        //check size equal 2 now
+        assertEquals(2, gradeBook.getAssessments().size());
+        //Check that the correct assessments are stored
+        assertFalse(gradeBook.getAssessments().contains(a1));
+        assertTrue(gradeBook.getAssessments().contains(a2));
+        assertTrue(gradeBook.getAssessments().contains(a3));
+        //Adding it back should have no problem
+        assertTrue(gradeBook.addAssessment(a1));
+        //check size equal 3 now
+        assertEquals(3, gradeBook.getAssessments().size());
 
         //--ADD NEW GRADE TEST--
         //Invalid arguments
@@ -296,5 +325,61 @@ public class GradeBookTest {
         assertTrue(l6.addNewGrade(a3, new Score(90, 0, true)));
         assertTrue(l6.addNewGrade(a2, new Score(90, 21, false)));
         assertEquals(0, accommodatedCalculationPolicy.calculate(l6.getGrades(), List.of(a3,a2)).getFinalTotal().compareTo(BigDecimal.valueOf(70.0)));
+
+    }
+    @Test
+    void resultReportMethodsTest() {
+
+        // Create assessment maps
+        Map<String, Score> included = new HashMap<>();
+        included.put("A1", new Score(95.0, 0, false));
+
+        Map<String, Score> excluded = new HashMap<>();
+        excluded.put("A2", new Score(60.0, 0, false));
+
+        // Create ResultReport
+        ResultReport report = new ResultReport(
+                new BigDecimal("87.50"),
+                included,
+                excluded
+        );
+
+        //--GET FINAL TOTAL TEST--
+        assertEquals(new BigDecimal("87.50"), report.getFinalTotal());
+
+        //--GET INCLUDED ASSESSMENTS TEST--
+        assertEquals(included, report.getIncludedAssessments());
+        assertThrows(UnsupportedOperationException.class,
+                () -> report.getIncludedAssessments().put(
+                        "A3", new Score(80.0, 0, false)));
+
+        //--GET EXCLUDED ASSESSMENTS TEST--
+        assertEquals(excluded, report.getExcludedAssessments());
+        assertThrows(UnsupportedOperationException.class,
+                () -> report.getExcludedAssessments().put(
+                        "A4", new Score(70.0, 0, false)));
+
+        //--FORMAT REPORT TEST--
+        String formattedReport = report.formatReport();
+
+        assertTrue(formattedReport.contains("87.50"));
+        assertTrue(formattedReport.contains("A1"));
+        assertTrue(formattedReport.contains("A2"));
+
+        //--PRINT REPORT TEST--
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+
+        try {
+            System.setOut(new PrintStream(output));
+            report.printReport();
+        } finally {
+            System.setOut(originalOut);
+        }
+
+        assertEquals(
+                formattedReport + System.lineSeparator(),
+                output.toString()
+        );
     }
 }
