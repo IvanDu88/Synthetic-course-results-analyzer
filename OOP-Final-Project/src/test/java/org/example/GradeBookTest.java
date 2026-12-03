@@ -1,13 +1,16 @@
 package org.example;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  * Contains test for GradeBook and also tests for LearnerRecord and StandardCalculationPolicy because GradeBook uses them.
@@ -99,18 +102,14 @@ public class GradeBookTest {
         assertTrue(gradeBook.addAssessment(a3));
         // Check that all assessments were added
         assertEquals(3, gradeBook.getAssessments().size());
-
         // Check that the correct assessments are stored
         assertTrue(gradeBook.getAssessments().contains(a1));
         assertTrue(gradeBook.getAssessments().contains(a2));
         assertTrue(gradeBook.getAssessments().contains(a3));
-
         // Adding a duplicate assessment should fail
         assertFalse(gradeBook.addAssessment(a1));
-
         // Adding null should throw an exception
         assertThrows(NullPointerException.class, () -> gradeBook.addAssessment(null));
-
         // Check that failed additions did not change the assessments
         assertEquals(3, gradeBook.getAssessments().size());
 
