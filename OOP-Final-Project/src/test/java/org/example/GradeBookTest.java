@@ -115,6 +115,19 @@ public class GradeBookTest {
         // Check that failed additions did not change the assessments
         assertEquals(3, gradeBook.getAssessments().size());
 
+        //--REMOVE ASSESSMENTS TEST--
+        assertTrue(gradeBook.removeAssessment("A1"));
+        //check size equal 2 now
+        assertEquals(2, gradeBook.getAssessments().size());
+        //Check that the correct assessments are stored
+        assertFalse(gradeBook.getAssessments().contains(a1));
+        assertTrue(gradeBook.getAssessments().contains(a2));
+        assertTrue(gradeBook.getAssessments().contains(a3));
+        //Adding it back should have no problem
+        assertTrue(gradeBook.addAssessment(a1));
+        //check size equal 3 now
+        assertEquals(3, gradeBook.getAssessments().size());
+
         //--ADD NEW GRADE TEST--
         //Invalid arguments
         assertThrows(NullPointerException.class, () -> gradeBook.addNewGrade(null, "A1", new Score(5, 0, false)));
@@ -312,6 +325,7 @@ public class GradeBookTest {
         assertTrue(l6.addNewGrade(a3, new Score(90, 0, true)));
         assertTrue(l6.addNewGrade(a2, new Score(90, 21, false)));
         assertEquals(0, accommodatedCalculationPolicy.calculate(l6.getGrades(), List.of(a3,a2)).getFinalTotal().compareTo(BigDecimal.valueOf(70.0)));
+
     }
     @Test
     void resultReportMethodsTest() {
