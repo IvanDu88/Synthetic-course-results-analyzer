@@ -1,4 +1,6 @@
 package org.example;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
@@ -310,5 +312,60 @@ public class GradeBookTest {
         assertTrue(l6.addNewGrade(a3, new Score(90, 0, true)));
         assertTrue(l6.addNewGrade(a2, new Score(90, 21, false)));
         assertEquals(0, accommodatedCalculationPolicy.calculate(l6.getGrades(), List.of(a3,a2)).getFinalTotal().compareTo(BigDecimal.valueOf(70.0)));
+    }
+    @Test
+    void resultReportMethodsTest() {
+
+        // Create assessment maps
+        Map<String, Score> included = new HashMap<>();
+        included.put("A1", new Score(95.0, 0, false));
+
+        Map<String, Score> excluded = new HashMap<>();
+        excluded.put("A2", new Score(60.0, 0, false));
+
+        // Create ResultReport
+        ResultReport report = new ResultReport(
+                new BigDecimal("87.50"),
+                included,
+                excluded
+        );
+
+        //--GET FINAL TOTAL TEST--
+        assertEquals(new BigDecimal("87.50"), report.getFinalTotal());
+
+        //--GET INCLUDED ASSESSMENTS TEST--
+        assertEquals(included, report.getIncludedAssessments());
+        assertThrows(UnsupportedOperationException.class,
+                () -> report.getIncludedAssessments().put(
+                        "A3", new Score(80.0, 0, false)));
+
+        //--GET EXCLUDED ASSESSMENTS TEST--
+        assertEquals(excluded, report.getExcludedAssessments());
+        assertThrows(UnsupportedOperationException.class,
+                () -> report.getExcludedAssessments().put(
+                        "A4", new Score(70.0, 0, false)));
+
+        //--FORMAT REPORT TEST--
+        String formattedReport = report.formatReport();
+
+        assertTrue(formattedReport.contains("87.50"));
+        assertTrue(formattedReport.contains("A1"));
+        assertTrue(formattedReport.contains("A2"));
+
+        //--PRINT REPORT TEST--
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+
+        try {
+            System.setOut(new PrintStream(output));
+            report.printReport();
+        } finally {
+            System.setOut(originalOut);
+        }
+
+        assertEquals(
+                formattedReport + System.lineSeparator(),
+                output.toString()
+        );
     }
 }
